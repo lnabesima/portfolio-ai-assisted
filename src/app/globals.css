@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Colors - Neubrutalist Punch */
+  --color-primary: oklch(62.6% 0.22 35); /* Balanced Punch Orange */
+  --color-primary-soft: oklch(97% 0.015 35); /* Creamy Orange Tint */
+  --color-accent-1: oklch(86.5% 0.24 85); /* Vivid Yellow */
+  --color-accent-2: oklch(83% 0.16 195); /* Cyan Flash */
+  --color-neutral-bg: oklch(100% 0 0);
+  --color-neutral-fg: oklch(0% 0 0);
+  --color-neutral-muted: oklch(45% 0 0); /* Accessible muted text on light bg */
+
+  /* Typography */
+  --font-display: var(--font-unbounded), sans-serif;
+  --font-heading: var(--font-space-grotesk), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
+
+  --font-size-fluid-display: clamp(3.5rem, 14vw, 10rem);
+
+  /* Shadows - Zero Blur Hard Shadow */
+  --shadow-brutal: 4px 4px 0px 0px oklch(0% 0 0);
+  --shadow-brutal-lg: 8px 8px 0px 0px oklch(0% 0 0);
+
+  /* Animation */
+  @keyframes pop-up {
+    0% {
+      opacity: 0;
+      transform: translateY(30px) scale(0.9);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--rotation, 0deg)); }
+    50% { transform: translateY(-12px) rotate(calc(var(--rotation, 0deg) + 3deg)); }
+  }
+
+  --animate-pop-up: pop-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-float: float 4s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  :where(.dark, [data-theme="dark"]) {
+    --color-primary: oklch(65% 0.25 35); /* Neon Punch Orange */
+    --color-primary-soft: oklch(18% 0.02 35); /* Deep Charcoal with Orange Tint */
+    --color-accent-1: oklch(90% 0.28 85); /* Electric Yellow */
+    --color-accent-2: oklch(85% 0.18 195); /* Cyan Spark */
+    --color-neutral-bg: oklch(12% 0.01 35); /* Midnight Neutral */
+    --color-neutral-fg: oklch(98% 0.01 35); /* Off-white with Brand Tint */
+    --color-neutral-muted: oklch(65% 0.01 35); /* Accessible muted text on dark bg */
+    --shadow-brutal: 4px 4px 0px 0px oklch(0% 0 0);
+    --shadow-brutal-lg: 8px 8px 0px 0px oklch(0% 0 0);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-neutral-fg);
+  }
+
+  body {
+    background-color: var(--color-primary-soft);
+    color: var(--color-neutral-fg);
+    font-family: var(--font-body);
+    transition: background-color 0.3s ease-out, color 0.3s ease-out;
+    overflow-x: hidden;
+  }
+
+  /* Custom Focus Ring for Neubrutalism */
+  :focus-visible {
+    outline: 4px solid var(--color-accent-2);
+    outline-offset: 4px;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    text-transform: uppercase;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .text-fluid-display {
+    font-size: var(--font-size-fluid-display);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+  }
+
+  .brutal-border {
+    border: 4px solid var(--color-neutral-fg);
+    transition: border-color 0.3s ease-out;
+  }
+
+  .brutal-shadow {
+    box-shadow: var(--shadow-brutal);
+    transition: box-shadow 0.3s ease-out;
+  }
+
+  .brutal-shadow-lg {
+    box-shadow: var(--shadow-brutal-lg);
+    transition: box-shadow 0.3s ease-out;
+  }
+
+  .animate-pop-up {
+    animation: var(--animation-pop-up);
+  }
+
+  .animate-float {
+    animation: var(--animation-float);
+  }
+
+  .split-diagonal {
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 75%);
+  }
+
+  .bg-dot-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='2' fill='black'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+    width: 200%;
+    height: 200%;
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    animation: drift 60s linear infinite;
+    will-change: transform;
+    opacity: 0.2;
+  }
+
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0) rotate(5deg); }
+    to { transform: translate3d(-100px, 100px, 0) rotate(5deg); }
+  }
+
+  @variant lg {
+    .lg\:split-diagonal {
+      clip-path: polygon(0 0, 100% 0, 100% 25%, 0% 95%);
+    }
+  }
+
+  .animate-float {
+    animation: var(--animation-float);
+  }
+
+  .stagger-1 { animation-delay: 150ms; }
+  .stagger-2 { animation-delay: 300ms; }
+  .stagger-3 { animation-delay: 450ms; }
+  .stagger-4 { animation-delay: 600ms; }
+  .stagger-5 { animation-delay: 750ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-delay: -1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      background-attachment: initial !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
+    }
+  }
 }
